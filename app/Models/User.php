@@ -34,4 +34,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Complaint::class, 'userID', 'userID');
     }
+
+    /** All complaints the user has filed (shown as the sidebar badge). */
+    public function complaintCount(): int
+    {
+        return $this->complaints()->count();
+    }
+
+    /** First letters of the first two words of the name, e.g. "Maria Clara Santos" -> "MC". */
+    public function initials(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+    }
 }

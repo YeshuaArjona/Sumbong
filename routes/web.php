@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +25,25 @@ Route::middleware('guest')->group(function () {
 
 // Only for logged-in users
 Route::middleware('auth')->group(function () {
-    Route::get('/home', fn () => view('home'))->name('home');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // ---- Citizen side: the 5 sidebar tabs ----
+    // 1. Dashboard
+    Route::get('/home', [DashboardController::class, 'index'])->name('home');
+
+    // 2. My Complaints
+    Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
+
+    // 3. File a Complaint
+    Route::get('/complaints/create', [ComplaintController::class, 'create'])->name('complaints.create');
+    Route::post('/complaints', [ComplaintController::class, 'store'])->name('complaints.store');
+
+    // 4. Complaint Details (no ID = the latest complaint)
+    Route::get('/complaints/details/{id?}', [ComplaintController::class, 'show'])->name('complaints.show');
+    Route::post('/complaints/{id}/rating', [ComplaintController::class, 'rate'])->name('complaints.rate');
+
+    // 5. My Profile
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 });
