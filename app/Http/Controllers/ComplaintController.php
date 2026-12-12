@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ComplaintRequest;
 use App\Models\Attachment;
 use App\Models\Category;
 use App\Models\Complaint;
@@ -9,6 +10,7 @@ use App\Support\Ids;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -53,34 +55,19 @@ class ComplaintController extends Controller
     }
 
     /** File a Complaint: save it with its attachments. */
-    public function store(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'category_Code' => ['required', 'exists:category,category_Code'],
-            'description'   => ['required', 'string', 'min:10', 'max:255'],
-            'location'      => ['required', 'string', 'max:128'],
-            'landmark'      => ['nullable', 'string', 'max:64'],
-            'attachments'   => ['nullable', 'array', 'max:5'],
-            'attachments.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
-        ], [
-            'category_Code.required'  => 'Please choose a category.',
-            'description.min'         => 'Please describe the problem in at least 10 characters.',
-            'attachments.max'         => 'You can attach up to 5 files.',
-            'attachments.*.mimes'     => 'Only JPG, PNG, WEBP or PDF files are allowed.',
-            'attachments.*.max'       => 'Each file must be 2 MB or smaller.',
-            'attachments.*.uploaded'  => 'A file could not be uploaded. It may be larger than the server limit.',
-        ]);
-
-        $complaint = DB::transaction(function () use ($request, $data) {
+    public function store(ComplaintRequest $request): RedirectResponse
+{
+    try {
+        $complaint = DB::transaction(function () use ($request) {
             $id = Ids::next('complaint', 'complaintID', 'CMP');
 
             $complaint = Complaint::create([
                 'complaintID'   => $id,
                 'userID'        => $request->user()->userID,
-                'category_Code' => $data['category_Code'],
-                'description'   => $data['description'],
-                'location'      => $data['location'],
-                'landmark'      => $data['landmark'] ?? null,
+                'category_Code' => $request['category_Code'],
+                'description'   => $request['description'],
+                'location'      => $request['location'],
+                'landmark'      => $request['landmark'] ?? null,
                 'status'        => 'Submitted',
                 'date_submit'   => now(),
             ]);
@@ -98,10 +85,26 @@ class ComplaintController extends Controller
             return $complaint;
         });
 
+        Log::info('Complaint created', [
+            'complaintID' => $complaint->complaintID,
+        ]);
+
         return redirect()
             ->route('complaints.show', $complaint->complaintID)
             ->with('success', "Complaint {$complaint->complaintID} was submitted. We will review it shortly.");
+
+    } catch (\Throwable $e) {
+        Log::error('Failed to save complaint', [
+            'error' => $e->getMessage(),
+            'file'  => $e->getFile(),
+            'line'  => $e->getLine(),
+        ]);
+
+        return back()
+            ->withInput()
+            ->withErrors(['error' => 'Something went wrong. Please try again.']);
     }
+}
 
     /** Complaint Details: one complaint (the latest when no ID is given). */
     public function show(Request $request, ?string $id = null): View

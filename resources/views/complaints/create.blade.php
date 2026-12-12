@@ -43,7 +43,7 @@
                     <label class="dropzone" for="attachments">
                         <x-icon name="upload" :size="28" />
                         <strong>Click to add photos or files</strong>
-                        <span>JPG, PNG, WEBP or PDF. Up to 5 files, 2 MB each.</span>
+                        <span>JPG, PNG, WEBP or PDF. Up to 5 files, 10 MB max each.</span>
                         <em id="fileNames"></em>
                     </label>
                     <input id="attachments" type="file" name="attachments[]" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only">
