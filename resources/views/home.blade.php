@@ -11,9 +11,6 @@
 @endsection
 
 @section('content')
-<div class="glass-page">
-    <div class="glass-bg" aria-hidden="true"></div>
-
     @if ($toRate->count() > 0)
         <div class="alert alert--info" role="status">
             <x-icon name="check-circle" :size="18" />
@@ -184,5 +181,4 @@
             </section>
         </div>
     @endif
-</div>
 @endsection

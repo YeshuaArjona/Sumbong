@@ -25,19 +25,23 @@
     @include('partials.sidebar')
 
     <div class="main">
-        <header class="topbar">
-            <div>
-                <h1 class="page-title">@yield('title', 'Dashboard')</h1>
-                <p class="page-sub">@yield('subtitle')</p>
-            </div>
-            <div class="topbar__actions">
-                @yield('actions')
-            </div>
-        </header>
+        <div class="glass-page">
+            <div class="glass-bg" aria-hidden="true"></div>
 
-        @include('partials.alerts')
+            <header class="topbar">
+                <div>
+                    <h1 class="page-title">@yield('title', 'Dashboard')</h1>
+                    <p class="page-sub">@yield('subtitle')</p>
+                </div>
+                <div class="topbar__actions">
+                    @yield('actions')
+                </div>
+            </header>
 
-        @yield('content')
+            @include('partials.alerts')
+
+            @yield('content')
+        </div>
     </div>
 
     <script src="{{ asset('js/app.js') }}" defer></script>

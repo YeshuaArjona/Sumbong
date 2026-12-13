@@ -404,11 +404,12 @@ h1, h2, h3, p { margin: 0; }
 .badge--submitted { color: #2b3590; background: rgba(43, 53, 144, .12); }
 
 /* =========================================================
-   Glass dashboard v2 (light blue glass, "Analytics" style)
+   Glass theme v3 (light blue glass, "Analytics" style)
    Pale sky-blue backdrop, bright frosted cards with big rounded corners,
    one strong blue for rings and bars, white glass chips and icon tiles.
-   Only affects pages that wrap their content in .glass-page,
-   plus the .btn--glass button. Delete this block to undo it.
+   Applies to everything inside .glass-page (set in layouts/app.blade.php),
+   so every citizen page shares the same look.
+   Delete this block (and the .glass-page wrapper) to undo it.
    ========================================================= */
 
 .glass-page {
@@ -419,6 +420,14 @@ h1, h2, h3, p { margin: 0; }
     --g-soft: #cfe3f8;
     position: relative;
     color: var(--g-ink);
+
+    /* re-colour the older components (forms, tables, chips...) inside the glass pages */
+    --text: #0e1b33;
+    --muted: #5d6c84;
+    --line: rgba(35, 115, 212, .16);
+    --card-soft: rgba(255, 255, 255, .62);
+    --blue: #2373d4;
+    --blue-dark: #1b5ab0;
 }
 
 /* ---- pale blue backdrop with soft white light bands ---- */
@@ -446,8 +455,9 @@ h1, h2, h3, p { margin: 0; }
 .gl-stats  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
 .gl-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 20px; margin-top: 20px; }
 
-/* ---- the glass card ---- */
-.gl-card {
+/* ---- the glass card (new .gl-card and the older .card) ---- */
+.gl-card,
+.glass-page .card {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -462,7 +472,8 @@ h1, h2, h3, p { margin: 0; }
         inset 0 1px 0 #fff,
         inset 0 -3px 10px rgba(120, 176, 236, .22);
 }
-.gl-card::before {
+.gl-card::before,
+.glass-page .card::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -471,7 +482,8 @@ h1, h2, h3, p { margin: 0; }
     pointer-events: none;
     background: linear-gradient(120deg, rgba(255, 255, 255, .72) 0%, rgba(255, 255, 255, 0) 34%);
 }
-.gl-card > * { position: relative; z-index: 1; }
+.gl-card > *,
+.glass-page .card > * { position: relative; z-index: 1; }
 
 .gl-head h3 { margin: 0; font-size: 1.12rem; font-weight: 600; color: var(--g-ink); }
 .gl-head p  { margin: 4px 0 0; font-size: .85rem; color: var(--g-muted); }
@@ -605,3 +617,105 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1100px) { .gl-top, .gl-bottom { grid-template-columns: 1fr; } }
 @media (max-width: 860px)  { .gl-stats { grid-template-columns: 1fr; } .gl-card { padding: 20px; } }
+
+
+/* =========================================================
+   Other citizen pages: the older components restyled as glass
+   (My Complaints, File a Complaint, Complaint Details, My Profile)
+   ========================================================= */
+
+/* buttons */
+.glass-page .btn--primary {
+    color: #fff;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .65);
+    background: linear-gradient(180deg, #4a9bf2 0%, #1f6fd0 100%);
+    box-shadow: 0 12px 24px rgba(31, 111, 208, .34), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(0, 0, 0, .08);
+}
+.glass-page .btn--primary:hover { background: linear-gradient(180deg, #4a9bf2 0%, #1f6fd0 100%); filter: brightness(1.06); }
+.glass-page .btn--ghost {
+    color: var(--g-blue-dark);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .82);
+    border: 1px solid #fff;
+    box-shadow: 0 6px 14px rgba(38, 92, 170, .10), inset 0 1px 0 #fff;
+}
+
+/* form fields, search box, complaint picker */
+.glass-page .field label { color: var(--g-ink); }
+.glass-page .field input,
+.glass-page .field select,
+.glass-page .field textarea,
+.glass-page .toolbar__search,
+.glass-page .picker {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(255, 255, 255, .95);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 3px rgba(38, 92, 170, .10), 0 2px 8px rgba(38, 92, 170, .06);
+}
+.glass-page .field input:focus,
+.glass-page .field select:focus,
+.glass-page .field textarea:focus,
+.glass-page .toolbar__search:focus-within {
+    border-color: var(--g-blue);
+    box-shadow: 0 0 0 3px rgba(35, 115, 212, .18), inset 0 1px 3px rgba(38, 92, 170, .08);
+}
+.glass-page .field input[readonly] { background: rgba(255, 255, 255, .4); color: var(--muted); }
+
+/* upload box */
+.glass-page .dropzone {
+    border: 2px dashed rgba(35, 115, 212, .38);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .5);
+    color: var(--muted);
+}
+.glass-page .dropzone:hover { background: rgba(255, 255, 255, .78); border-color: var(--g-blue); }
+.glass-page .dropzone svg { color: var(--g-blue); }
+.glass-page .dropzone em { color: var(--g-blue-dark); }
+
+/* "what happens next" list */
+.glass-page .next-list li::before {
+    color: var(--g-blue);
+    background: rgba(255, 255, 255, .88);
+    border: 1px solid #fff;
+    box-shadow: 0 4px 10px rgba(38, 92, 170, .12);
+}
+
+/* filter chips, pager, pills, small links */
+.glass-page .chip { background: rgba(255, 255, 255, .72); border: 1px solid #fff; color: var(--muted); box-shadow: 0 3px 8px rgba(38, 92, 170, .08); }
+.glass-page .chip.is-active { color: #fff; border-color: rgba(255, 255, 255, .65); background: linear-gradient(180deg, #4a9bf2, #1f6fd0); box-shadow: 0 8px 16px rgba(31, 111, 208, .28); }
+.glass-page .pager__btn { color: var(--g-blue-dark); border-radius: 999px; background: rgba(255, 255, 255, .82); border: 1px solid #fff; box-shadow: 0 4px 10px rgba(38, 92, 170, .08); }
+.glass-page .pill { background: rgba(255, 255, 255, .72); border: 1px solid #fff; box-shadow: 0 3px 8px rgba(38, 92, 170, .08); }
+.glass-page .link-btn { padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .8); border: 1px solid #fff; box-shadow: 0 3px 8px rgba(38, 92, 170, .08); color: var(--g-blue-dark); }
+.glass-page .badge { border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 3px 8px rgba(38, 92, 170, .08); }
+.glass-page .table tbody tr:hover td { background: rgba(255, 255, 255, .55); }
+
+/* success message */
+.glass-page .alert--success {
+    color: #1f8a5b;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .45));
+    border: 1px solid rgba(255, 255, 255, .92);
+    border-radius: 18px;
+    -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+    box-shadow: 0 8px 22px rgba(38, 92, 170, .10), inset 0 1px 0 #fff;
+}
+
+/* complaint details */
+.glass-page .meta { background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .95); border-radius: 20px; box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(38, 92, 170, .06); }
+.glass-page .step__dot { background: rgba(255, 255, 255, .92); border-color: rgba(35, 115, 212, .25); }
+.glass-page .step.is-done .step__dot { color: #fff; border-color: #1f6fd0; background: linear-gradient(180deg, #4a9bf2, #1f6fd0); box-shadow: 0 4px 10px rgba(31, 111, 208, .30); }
+.glass-page .step.is-current .step__dot { color: var(--g-blue); border-color: var(--g-blue); box-shadow: 0 0 0 5px rgba(35, 115, 212, .18); }
+.glass-page .step.is-done::before,
+.glass-page .step.is-current::before { background: var(--g-blue); }
+.glass-page .person { border-bottom-color: rgba(35, 115, 212, .12); }
+.glass-page .person { flex-wrap: wrap; row-gap: 8px; }
+.glass-page .person > div { flex: 1 1 140px; }
+.glass-page .person > .pill { margin-left: 48px; }
+.glass-page .file { color: var(--g-ink); background: rgba(255, 255, 255, .72); border: 1px solid #fff; box-shadow: 0 4px 10px rgba(38, 92, 170, .08); }
+.glass-page .stars label,
+.glass-page .stars-static { color: rgba(35, 115, 212, .22); }
+.glass-page .stars input:checked ~ label,
+.glass-page .stars label:hover,
+.glass-page .stars label:hover ~ label,
+.glass-page .stars-static .is-on { color: #f5b301; }
