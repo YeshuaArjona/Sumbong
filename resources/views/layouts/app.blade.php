@@ -8,8 +8,6 @@
     {{-- Apply the saved theme and sidebar state before the page paints (no flicker). --}}
     <script>
         try {
-            var theme = localStorage.getItem('sumbong-theme');
-            if (theme) { document.documentElement.setAttribute('data-theme', theme); }
             if (localStorage.getItem('sumbong-sidebar') === 'collapsed' || window.innerWidth <= 860) {
                 document.documentElement.classList.add('sb-collapsed');
             }

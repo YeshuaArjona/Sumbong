@@ -11,21 +11,6 @@
         });
     }
 
-    // ---- Night mode ----
-    var themeSwitch = document.getElementById('themeSwitch');
-    function applyTheme(theme) {
-        root.setAttribute('data-theme', theme);
-        if (themeSwitch) { themeSwitch.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false'); }
-    }
-    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-    if (themeSwitch) {
-        themeSwitch.addEventListener('click', function () {
-            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            applyTheme(next);
-            store('sumbong-theme', next);
-        });
-    }
-
     // ---- User menu (profile / sign out) ----
     var userCard = document.getElementById('userCard');
     var userMenu = document.getElementById('userMenu');

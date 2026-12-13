@@ -51,11 +51,6 @@
         </nav>
 
         <div class="sb-footer">
-            <div class="night">
-                <x-icon name="moon" :size="20" />
-                <span class="night__text">Night mode</span>
-                <button type="button" class="switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Night mode"><span></span></button>
-            </div>
 
             <div class="sb-user">
                 <div class="user-menu" id="userMenu">
