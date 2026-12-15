@@ -55,6 +55,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        // /admin  ->  /admin/dashboard
+        Route::get('/', fn () => redirect()->route('admin.dashboard'));
+
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         // Later phases add complaints, responders, users, reports, etc. here.
     });
