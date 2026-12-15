@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ComplaintController extends Controller
 {
@@ -127,6 +129,99 @@ class ComplaintController extends Controller
             'statuses'  => self::STATUSES,
         ]);
     }
+
+    /** Edit a Complaint: shows edit page */
+    public function edit(Complaint $complaint)
+    {
+        abort_if($complaint->userID !== Auth::user()->userID, 403);
+
+        if ($complaint->status !== 'Submitted') {
+            return redirect()
+                ->route('complaints.show', $complaint->complaintID)
+                ->withErrors(['error' => 'Only complaints with Submitted status can be edited.']);
+        }
+
+        $complaint->load('attachments');
+        $categories = Category::orderBy('category_Name')->get();
+
+        return view('complaints.create', compact('complaint', 'categories'));
+    }
+
+    /** Update a Complaint: accepts changes in edit then overwrites the record */
+    public function update(ComplaintRequest $request, Complaint $complaint)
+    {
+        abort_if($complaint->userID !== $request->user()->userID, 403);
+
+        if ($complaint->status !== 'Submitted') {
+            return redirect()
+                ->route('complaints.show', $complaint->complaintID)
+                ->withErrors(['error' => 'This complaint can no longer be edited.']);
+        }
+
+        // Check total attachments after removals + new uploads
+        $removeIds = $request->input('remove_attachments', []);
+        $newFiles  = $request->file('attachments', []);
+
+        $remainingExisting = $complaint->attachments()
+            ->whereNotIn('attachment_Code', $removeIds)
+            ->count();
+
+        if (($remainingExisting + count($newFiles)) > 5) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'attachments' => 'A complaint can have at most 5 attachments in total. Remove some existing files first.',
+                ]);
+        }
+
+        try {
+            DB::transaction(function () use ($request, $complaint, $removeIds, $newFiles) {
+                $complaint->update([
+                    'category_Code' => $request['category_Code'],
+                    'description'   => $request['description'],
+                    'location'      => $request['location'],
+                    'landmark'      => $request['landmark'] ?? null,
+                ]);
+
+                if (! empty($removeIds)) {
+                    $toDelete = Attachment::where('complaintID', $complaint->complaintID)
+                        ->whereIn('attachment_Code', $removeIds)
+                        ->get();
+
+                    foreach ($toDelete as $attachment) {
+                        Storage::disk('public')->delete($attachment->attachment_Path);
+                        $attachment->delete();
+                    }
+                }
+
+                foreach ($newFiles as $file) {
+                    Attachment::create([
+                        'attachment_Code' => Ids::next('attachment', 'attachment_Code', 'ATT'),
+                        'complaintID'     => $complaint->complaintID,
+                        'attachment_Name' => Str::limit($file->getClientOriginalName(), 64, ''),
+                        'attachment_Path' => $file->store("complaints/{$complaint->complaintID}", 'public'),
+                        'uploaded_at'     => now(),
+                    ]);
+                }
+            });
+
+            Log::info('Complaint updated', ['complaintID' => $complaint->complaintID]);
+
+            return redirect()
+                ->route('complaints.show', $complaint->complaintID)
+                ->with('success', "Complaint {$complaint->complaintID} was updated.");
+
+    } catch (\Throwable $e) {
+        Log::error('Failed to update complaint', [
+            'complaintID' => $complaint->complaintID,
+            'error'       => $e->getMessage(),
+        ]);
+
+        return back()
+            ->withInput()
+            ->withErrors(['error' => 'Could not update complaint. Please try again.']);
+    }
+}
 
     /** Rate the service once the complaint is resolved. */
     public function rate(Request $request, string $id): RedirectResponse

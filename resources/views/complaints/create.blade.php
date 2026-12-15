@@ -1,45 +1,92 @@
 @extends('layouts.app')
 
-@section('title', 'File a Complaint')
-@section('subtitle', 'Tell us what is wrong and where. Photos help our responders a lot.')
+@php
+    $isEdit = isset($complaint);
+    $descValue = old('description', $complaint->description ?? '');
+@endphp
+
+@section('title', $isEdit ? "Edit Complaint ({$complaint->complaintID})" : 'File a Complaint')
+@section('subtitle', $isEdit
+    ? 'Update your complaint details before review begins.'
+    : 'Tell us what is wrong and where. Photos help our responders a lot.')
 
 @section('content')
     <div class="details-grid">
-        <form method="POST" action="{{ route('complaints.store') }}" enctype="multipart/form-data" class="card" novalidate>
+        <form method="POST"
+              action="{{ $isEdit ? route('complaints.update', $complaint->complaintID) : route('complaints.store') }}"
+              enctype="multipart/form-data"
+              class="card"
+              novalidate>
             @csrf
+            @if ($isEdit)
+                @method('PUT')
+            @endif
 
             <div class="form-grid">
                 <div class="field field--full">
                     <label for="category_Code">Category</label>
                     <select id="category_Code" name="category_Code" required>
-                        <option value="" disabled {{ old('category_Code') ? '' : 'selected' }}>Select a category</option>
+                        <option value="" disabled {{ old('category_Code', $complaint->category_Code ?? '') ? '' : 'selected' }}>
+                            Select a category
+                        </option>
                         @foreach ($categories as $cat)
-                            <option value="{{ $cat->category_Code }}" @selected(old('category_Code') === $cat->category_Code)>{{ $cat->category_Name }}</option>
+                            <option value="{{ $cat->category_Code }}"
+                                @selected(old('category_Code', $complaint->category_Code ?? '') === $cat->category_Code)>
+                                {{ $cat->category_Name }}
+                            </option>
                         @endforeach
                     </select>
                     @error('category_Code') <span class="field__error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field field--full">
-                    <label for="description">Description <small class="muted"><span id="descCount">0</span>/255</small></label>
-                    <textarea id="description" name="description" rows="5" maxlength="255" placeholder="Describe the problem, for example: a large pothole in front of the elementary school" required>{{ old('description') }}</textarea>
+                    <label for="description">
+                        Description <small class="muted"><span id="descCount">{{ mb_strlen($descValue) }}</span>/255</small>
+                    </label>
+                    <textarea id="description" name="description" rows="5" maxlength="255"
+                              placeholder="Describe the problem, for example: a large pothole in front of the elementary school"
+                              required>{{ $descValue }}</textarea>
                     @error('description') <span class="field__error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field">
                     <label for="location">Location</label>
-                    <input id="location" type="text" name="location" value="{{ old('location') }}" maxlength="128" placeholder="Street, purok or area" required>
+                    <input id="location" type="text" name="location"
+                           value="{{ old('location', $complaint->location ?? '') }}"
+                           maxlength="128" placeholder="Street, purok or area" required>
                     @error('location') <span class="field__error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field">
                     <label for="landmark">Nearby landmark <small class="muted">(optional)</small></label>
-                    <input id="landmark" type="text" name="landmark" value="{{ old('landmark') }}" maxlength="64" placeholder="e.g. beside the barangay hall">
+                    <input id="landmark" type="text" name="landmark"
+                           value="{{ old('landmark', $complaint->landmark ?? '') }}"
+                           maxlength="64" placeholder="e.g. beside the barangay hall">
                     @error('landmark') <span class="field__error">{{ $message }}</span> @enderror
                 </div>
 
+                @if ($isEdit && $complaint->attachments->isNotEmpty())
+                    <div class="field field--full">
+                        <label>Current attachments <small class="muted">(check to remove)</small></label>
+                        <div class="attachment-list">
+                            @foreach ($complaint->attachments as $att)
+                                <label class="attachment-item">
+                                    <span>{{ $att->attachment_Name }}</span>
+                                    <span class="muted">
+                                        <input type="checkbox" name="remove_attachments[]" value="{{ $att->attachment_Code }}">
+                                        Remove
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <div class="field field--full">
-                    <label for="attachments">Photos or files <small class="muted">(optional)</small></label>
+                    <label for="attachments">
+                        {{ $isEdit ? 'Add more photos or files' : 'Photos or files' }}
+                        <small class="muted">(optional)</small>
+                    </label>
                     <label class="dropzone" for="attachments">
                         <x-icon name="upload" :size="28" />
                         <strong>Click to add photos or files</strong>
@@ -57,8 +104,12 @@
             </div>
 
             <div class="form-actions">
-                <a href="{{ route('complaints.index') }}" class="btn btn--ghost">Cancel</a>
-                <button type="submit" class="btn btn--primary"><x-icon name="send" :size="18" /> Submit complaint</button>
+                <a href="{{ $isEdit ? route('complaints.show', $complaint->complaintID) : route('complaints.index') }}"
+                   class="btn btn--ghost">Cancel</a>
+                <button type="submit" class="btn btn--primary">
+                    <x-icon name="{{ $isEdit ? 'check' : 'send' }}" :size="18" />
+                    {{ $isEdit ? 'Save changes' : 'Submit complaint' }}
+                </button>
             </div>
         </form>
 

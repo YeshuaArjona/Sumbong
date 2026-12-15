@@ -22,7 +22,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name'      => ['required', 'string', 'max:64'],
-            'birthdate' => ['required', 'date', 'before:today'],
+            'birthdate' => ['required', 'date', 'before:today', 'min:15'],
             'email'     => ['required', 'email', 'max:64', 'unique:users,email'],
             'contactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
             'address'   => ['required', 'string', 'max:128'],
@@ -30,6 +30,7 @@ class AuthController extends Controller
         ], [
             'contactNo.regex' => 'Use a valid mobile number, e.g. 09123456789 or +639123456789.',
             'email.unique'    => 'This email is already registered.',
+            'birthdate.min'   => 'Only 15 years and above can create account.'
         ]);
 
         $user = DB::transaction(function () use ($data) {

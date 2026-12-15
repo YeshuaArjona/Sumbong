@@ -21,16 +21,18 @@ class ComplaintRequest extends FormRequest
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
-    {
-        return [
-            'category_Code' => ['required', 'exists:category,category_Code'],
-            'description'   => ['required', 'string', 'min:10', 'max:255'],
-            'location'      => ['required', 'string', 'max:128'],
-            'landmark'      => ['nullable', 'string', 'max:64'],
-            'attachments'   => ['nullable', 'array', 'max:5'],
-            'attachments.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
-        ];
-    }
+{
+    return [
+        'category_Code'        => ['required', 'exists:category,category_Code'],
+        'description'          => ['required', 'string', 'max:255'],
+        'location'             => ['required', 'string', 'max:128'],
+        'landmark'             => ['nullable', 'string', 'max:64'],
+        'attachments'          => ['nullable', 'array', 'max:5'],
+        'attachments.*'        => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+        'remove_attachments'   => ['nullable', 'array'],
+        'remove_attachments.*' => ['string', 'exists:attachment,attachment_Code'],
+    ];
+}
 
     public function messages()
     {
