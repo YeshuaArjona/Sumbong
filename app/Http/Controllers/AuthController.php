@@ -47,19 +47,36 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(LoginRequest $request): RedirectResponse
-    {
+    public function login(LoginRequest $request): RedirectResponse{
         $credentials = $request->only('email', 'password');
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('home'));
+        // Wrong email or password: stop here.
+        if (! Auth::attempt($credentials)) {
+            return back()
+                ->withErrors(['email' => 'The email or password is incorrect.'])
+                ->onlyInput('email');
         }
 
-        return back()
-            ->withErrors(['email' => 'The email or password is incorrect.'])
-            ->onlyInput('email');
+        /** @var User $user */
+        $user = Auth::user();
+
+        // Suspended accounts are logged straight back out.
+        if ($user->isSuspended()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'This account has been suspended. Please contact the barangay.'])
+                ->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        // Admins land in the admin area, residents on their own dashboard.
+        return $user->isAdmin()
+            ? redirect()->intended(route('admin.dashboard'))
+            : redirect()->intended(route('home'));
     }
 
     public function logout(Request $request): RedirectResponse
