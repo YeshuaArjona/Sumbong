@@ -1,0 +1,25 @@
+/* =========================================================
+   SUMBONG admin side: extra styles only.
+   app.css is NOT modified, so the citizen side stays exactly as it is.
+   ========================================================= */
+
+/* Sidebar items whose page is not built yet */
+.nav-link.is-soon { opacity: .45; cursor: not-allowed; }
+.nav-link.is-soon:hover { background: none; }
+.nav-soon {
+    margin-left: auto; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    font-size: .62rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.sb-collapsed .nav-soon { display: none; }
+
+/* Error message (app.css only has success and info) */
+.glass-page .alert--error {
+    color: #c0392b;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .45));
+    border: 1px solid rgba(255, 255, 255, .92);
+    border-radius: 18px;
+    -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+    box-shadow: 0 8px 22px rgba(38, 92, 170, .10), inset 0 1px 0 #fff;
+}

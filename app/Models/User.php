@@ -7,6 +7,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
+    public const ROLE_RESIDENT = 'resident';
+    public const ROLE_ADMIN    = 'admin';
+
+    public const STATUS_ACTIVE    = 'Active';
+    public const STATUS_SUSPENDED = 'Suspended';
+
     protected $table = 'users';
     protected $primaryKey = 'userID';
     public $incrementing = false;
@@ -16,6 +22,7 @@ class User extends Authenticatable
     // The user table has no remember_token column.
     protected $rememberTokenName = '';
 
+    // 'role' and 'account_status' are intentionally NOT fillable.
     protected $fillable = [
         'userID', 'name', 'birthdate', 'email', 'password', 'contactNo', 'address',
     ];
@@ -33,6 +40,16 @@ class User extends Authenticatable
     public function complaints(): HasMany
     {
         return $this->hasMany(Complaint::class, 'userID', 'userID');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->account_status === self::STATUS_SUSPENDED;
     }
 
     /** All complaints the user has filed (shown as the sidebar badge). */
