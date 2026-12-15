@@ -7,22 +7,24 @@
 
     // The route names below are the ones the next phases will create.
     $sections = [
-        'Main' => [
-            ['route' => 'admin.dashboard',        'match' => 'admin.dashboard',    'icon' => 'grid',      'label' => 'Dashboard'],
-            ['route' => 'admin.complaints.index', 'match' => 'admin.complaints.*', 'icon' => 'list',      'label' => 'Complaints', 'badge' => $pending],
-        ],
-        'Manage' => [
-            ['route' => 'admin.responders.index', 'match' => 'admin.responders.*', 'icon' => 'shield',    'label' => 'Responders'],
-            ['route' => 'admin.users.index',      'match' => 'admin.users.*',      'icon' => 'users',     'label' => 'Users'],
-        ],
-        'Insights' => [
-            ['route' => 'admin.reports.index',    'match' => 'admin.reports.*',    'icon' => 'bar-chart', 'label' => 'Reports'],
-            ['route' => 'admin.logs.index',       'match' => 'admin.logs.*',       'icon' => 'activity',  'label' => 'Activity Logs'],
-        ],
-        'Account' => [
-            ['route' => 'admin.profile.edit',     'match' => 'admin.profile.*',    'icon' => 'user',      'label' => 'My Profile'],
-        ],
-    ];
+    'Main' => [
+        ['route' => 'admin.dashboard',          'match' => 'admin.dashboard',      'icon' => 'grid',     'label' => 'Dashboard'],
+        ['route' => 'admin.complaints.index',   'match' => 'admin.complaints.*',   'icon' => 'list',     'label' => 'Complaints', 'badge' => $pending],
+        ['route' => 'admin.assignments.index',  'match' => 'admin.assignments.*',  'icon' => 'siren',    'label' => 'Complaint Responder'],
+        ['route' => 'admin.departments.index',  'match' => 'admin.departments.*',  'icon' => 'building', 'label' => 'Departments'],
+    ],
+    'Manage' => [
+        ['route' => 'admin.responders.index', 'match' => 'admin.responders.*', 'icon' => 'shield', 'label' => 'Responders'],
+        ['route' => 'admin.users.index',      'match' => 'admin.users.*',      'icon' => 'users',  'label' => 'Users'],
+    ],
+    'Insights' => [
+        ['route' => 'admin.reports.index', 'match' => 'admin.reports.*', 'icon' => 'bar-chart', 'label' => 'Reports'],
+        ['route' => 'admin.logs.index',    'match' => 'admin.logs.*',    'icon' => 'activity',  'label' => 'Activity Logs'],
+    ],
+    'Account' => [
+        ['route' => 'admin.profile.edit', 'match' => 'admin.profile.*', 'icon' => 'user', 'label' => 'My Profile'],
+    ],
+];
 @endphp
 
 <aside class="sidebar" aria-label="Admin navigation">

@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Complaint extends Model
 {
+    public const STATUSES = ['Submitted','Under Review','Approved','Action in Progress','Resolved'];
+
     /**
      * Admin labels -> the real values of the `status` enum.
      * The database enum is never changed, so the citizen side keeps working.
