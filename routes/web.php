@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ComplaintController;
@@ -71,6 +71,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
         Route::post('/departments', [AdminDepartmentController::class, 'store'])->name('departments.store');
         Route::put('/departments/{code}', [AdminDepartmentController::class, 'update'])->name('departments.update');
         Route::delete('/departments/{code}', [AdminDepartmentController::class, 'destroy'])->name('departments.destroy');
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
 });
         // Later phases add complaints, responders, users, reports, etc. here.
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -32,9 +33,16 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'birthdate' => 'date',
-            'password'  => 'hashed',
+            'birthdate'       => 'date',
+            'date_registered' => 'datetime',
+            'password'        => 'hashed',
         ];
+    }
+
+    /** Only registered residents (admin accounts are left out of User Management). */
+    public function scopeResidents(Builder $query): Builder
+    {
+        return $query->where($this->qualifyColumn('role'), self::ROLE_RESIDENT);
     }
 
     public function complaints(): HasMany
