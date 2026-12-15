@@ -42,6 +42,10 @@ Route::middleware('auth')->group(function () {
     // 2. My Complaints
     Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
 
+    // edit complaint
+    Route::get('/complaints/{complaint}/edit', [ComplaintController::class, 'edit'])->name('complaints.edit');
+    Route::put('/complaints/{complaint}', [ComplaintController::class, 'update'])->name('complaints.update');
+
     // 3. File a Complaint
     Route::get('/complaints/create', [ComplaintController::class, 'create'])->name('complaints.create');
     Route::post('/complaints', [ComplaintController::class, 'store'])->name('complaints.store');

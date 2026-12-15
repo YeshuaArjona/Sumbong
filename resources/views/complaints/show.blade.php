@@ -39,7 +39,17 @@
                             <p class="eyebrow">{{ $complaint->complaintID }}</p>
                             <h3 class="h-lg">{{ $complaint->category->category_Name ?? 'Complaint' }}</h3>
                         </div>
-                        <x-status-badge :status="$complaint->status" />
+
+                        <div class="card__actions">
+                            <x-status-badge :status="$complaint->status" />
+
+                            @if($complaint->status === 'Submitted' && $complaint->userID === Auth::id())
+                                <a href="{{ route('complaints.edit', $complaint->complaintID) }}" class="btn btn--primary btn--sm">
+                                    <x-icon name="edit" :size="15" />
+                                    Edit
+                                </a>
+                            @endif
+                        </div>
                     </div>
 
                     <p class="lead">{{ $complaint->description }}</p>
