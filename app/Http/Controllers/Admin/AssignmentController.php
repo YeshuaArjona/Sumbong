@@ -38,6 +38,7 @@ class AssignmentController extends Controller
             'roles'        => ComplaintResponder::ROLES,
             'statuses'     => ComplaintResponder::STATUSES,
             'statusFilter' => $statusFilter,
+            'selectedComplaint' => $request->query('complaintID'),
         ]);
     }
 

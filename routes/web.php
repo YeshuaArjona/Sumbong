@@ -1,19 +1,19 @@
 <?php
-use App\Http\Controllers\Admin\UserController as AdminUserController;
+
+use App\Http\Controllers\Admin\AssignmentController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController;
+use App\Http\Controllers\Admin\ResponderController as AdminResponderController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ComplaintController;
-use App\Http\Controllers\ComplaintResponderController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Department;
-use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\AssignmentController;
-use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController;
-use App\Models\ComplaintResponderController as ModelsComplaintResponderController;
 
 // Landing: new visitors see "Create Your Account" first.
 Route::get('/', function () {
@@ -60,51 +60,44 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 });
 
-// ---- Admin side: logged in AND role = admin ----
-Route::middleware(['auth', EnsureUserIsAdmin::class])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/complaints', [ModelsComplaintResponderController::class, 'adComplaint'])->name('complaints.index');
-        //Route::get('/responders', [DepartmentController::class, 'adCpres'])->name('responders.index');
-        Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
-        Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
-        Route::put('/assignments/{complaintID}/{responderID}', [AssignmentController::class, 'update'])->name('assignments.update');
-        Route::get('/departments', [AdminDepartmentController::class, 'index'])->name('departments.index');
-        Route::post('/departments', [AdminDepartmentController::class, 'store'])->name('departments.store');
-        Route::put('/departments/{code}', [AdminDepartmentController::class, 'update'])->name('departments.update');
-        Route::delete('/departments/{code}', [AdminDepartmentController::class, 'destroy'])->name('departments.destroy');
-        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
-});
-        // Later phases add complaints, responders, users, reports, etc. here.
-
-// ---- Admin side: logged in AND role = admin ----
-Route::middleware(['auth', EnsureUserIsAdmin::class])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/complaints', [ModelsComplaintResponderController::class, 'adComplaint'])->name('complaints.index');
-        //Route::get('/responders', [DepartmentController::class, 'adCpres'])->name('responders.index');
-        Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
-        Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
-        Route::put('/assignments/{complaintID}/{responderID}', [AssignmentController::class, 'update'])->name('assignments.update');
-        Route::get('/departments', [AdminDepartmentController::class, 'index'])->name('departments.index');
-        Route::post('/departments', [AdminDepartmentController::class, 'store'])->name('departments.store');
-        Route::put('/departments/{code}', [AdminDepartmentController::class, 'update'])->name('departments.update');
-        Route::delete('/departments/{code}', [AdminDepartmentController::class, 'destroy'])->name('departments.destroy');
-});
-        // Later phases add complaints, responders, users, reports, etc. here.
-
-// ---- Admin side: logged in AND role = admin ----
+// ---- Admin side: logged in AND role = admin (ONE group; the old file had three copies) ----
 Route::middleware(['auth', EnsureUserIsAdmin::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         // /admin  ->  /admin/dashboard
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
-
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        // Later phases add complaints, responders, users, reports, etc. here.
+
+        // Complaints
+        Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('/complaints/{id}', [AdminComplaintController::class, 'show'])->name('complaints.show');
+        Route::patch('/complaints/{id}/status', [AdminComplaintController::class, 'updateStatus'])->name('complaints.status');
+        // Lights up the "Assign Responder" links on the dashboard and complaint pages.
+        Route::get('/complaints/{id}/assign', fn (string $id) => redirect()->route('admin.assignments.index', ['complaintID' => $id]))
+            ->name('complaints.assign');
+
+        // Responders (online / offline)
+        Route::get('/responders', [AdminResponderController::class, 'index'])->name('responders.index');
+        Route::patch('/responders/{id}/availability', [AdminResponderController::class, 'toggle'])->name('responders.availability');
+
+        // Assignments (already built)
+        Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+        Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+        Route::put('/assignments/{complaintID}/{responderID}', [AssignmentController::class, 'update'])->name('assignments.update');
+
+        // Departments
+        Route::get('/departments', [AdminDepartmentController::class, 'index'])->name('departments.index');
+        Route::post('/departments', [AdminDepartmentController::class, 'store'])->name('departments.store');
+        Route::put('/departments/{code}', [AdminDepartmentController::class, 'update'])->name('departments.update');
+        Route::delete('/departments/{code}', [AdminDepartmentController::class, 'destroy'])->name('departments.destroy');
+
+        // Categories
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{code}', [AdminCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{code}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        // Users
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     });

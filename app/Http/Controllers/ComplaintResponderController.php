@@ -1,42 +1,59 @@
 <?php
 
-namespace App\Models;
+namespace App\Http\Controllers\Admin;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\Pivot;
+use App\Http\Controllers\Controller;
+use App\Models\Responder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
-class ComplaintResponderController extends Pivot
+class ResponderController extends Controller
 {
-    protected $table = 'complaint_responder';
-    public $incrementing = false;
-    public $timestamps = false;
-
-    public const ROLES = ['Lead', 'Support'];
-    public const STATUSES = ['Submitted','Under Review','Approved','Action in Progress','Resolved'];
-    public const ACTIVE_STATUSES = ['Assigned', 'Accepted'];
-
-    protected $fillable = [
-        'complaintID', 'responderID', 'role', 'assigned_at', 'assignment_status', 'active_lock',
-    ];
-
-    protected $casts = [
-        'assigned_at' => 'datetime',
-        'active_lock' => 'integer',
-    ];
-
-    /** active_lock follows the status: 1 while Assigned/Accepted, 0 once Completed/Cancelled. */
-    public static function lockFor(string $status): int
+    public function index(Request $request)
     {
-        return in_array($status, self::ACTIVE_STATUSES, true) ? 1 : 0;
+        $term   = trim((string) $request->query('q', ''));
+        $filter = in_array($request->query('show'), ['online', 'offline'], true) ? $request->query('show') : null;
+
+        $responders = Responder::query()
+            ->with('department')
+            ->when($term !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('responder_Name', 'like', "%{$term}%")
+                ->orWhere('position', 'like', "%{$term}%")))
+            ->when($filter === 'online', fn ($q) => $q->where('is_online', true))
+            ->when($filter === 'offline', fn ($q) => $q->where('is_online', false))
+            ->orderByDesc('is_online')
+            ->orderBy('responder_Name')
+            ->get();
+
+        $open = DB::table('complaint_responder')
+            ->where('active_lock', 1)
+            ->select('responderID', DB::raw('count(*) as total'))
+            ->groupBy('responderID')
+            ->pluck('total', 'responderID');
+
+        $total  = Responder::count();
+        $online = Responder::where('is_online', true)->count();
+
+        return view('admin.responders.index', [
+            'responders' => $responders,
+            'open'       => $open,
+            'term'       => $term,
+            'filter'     => $filter,
+            'total'      => $total,
+            'online'     => $online,
+            'offline'    => $total - $online,
+        ]);
     }
 
-    public function complaint(): BelongsTo
+    public function toggle(string $id): RedirectResponse
     {
-        return $this->belongsTo(Complaint::class, 'complaintID', 'complaintID');
-    }
+        $responder = Responder::findOrFail($id);
+        $responder->is_online = ! $responder->is_online;
+        $responder->save();
 
-    public function responder(): BelongsTo
-    {
-        return $this->belongsTo(Responder::class, 'responderID', 'responderID');
+        $state = $responder->is_online ? 'online' : 'offline';
+
+        return back()->with('ok', "{$responder->responder_Name} is now {$state}.");
     }
 }
