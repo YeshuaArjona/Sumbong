@@ -9,16 +9,6 @@
         $filtered = $term !== '' || $status !== null || $sort === 'oldest';
     @endphp
 
-    {{-- Summary: one card only --}}
-    <section class="gl-card adm-summary" style="--c: #1b5ab0">
-        <div>
-            <p class="adm-summary__label">Total Registered Users</p>
-            <p class="adm-summary__value">{{ number_format($totalUsers) }}</p>
-            <p class="adm-summary__note">Residents with an account</p>
-        </div>
-        <span class="gl-icon"><x-icon name="users" :size="24" /></span>
-    </section>
-
     <div class="gl-bottom adm-one">
         <section class="gl-card">
             <div class="gl-head">
