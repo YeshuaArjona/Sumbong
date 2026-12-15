@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Complaint extends Model
 {
+    public const STATUSES = ['Submitted','Under Review','Approved','Action in Progress','Resolved'];
+
     protected $table = 'complaint';
     protected $primaryKey = 'complaintID';
     public $incrementing = false;

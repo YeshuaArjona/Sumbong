@@ -6,11 +6,12 @@
     $pending = \App\Models\Complaint::whereIn('status', ['Submitted', 'Under Review'])->count();
 
     // The route names below are the ones the next phases will create.
-    $sections = [
-        'Main' => [
-            ['route' => 'admin.dashboard',        'match' => 'admin.dashboard',    'icon' => 'grid',      'label' => 'Dashboard'],
-            ['route' => 'admin.complaints.index', 'match' => 'admin.complaints.*', 'icon' => 'list',      'label' => 'Complaints', 'badge' => $pending],
-        ],
+    $sections = [ 'Main' => [
+    ['route' => 'admin.dashboard',          'match' => 'admin.dashboard',     'icon' => 'grid',  'label' => 'Dashboard'],
+    ['route' => 'admin.complaints.index',   'match' => 'admin.complaints.*',  'icon' => 'list',  'label' => 'Complaints', 'badge' => $pending],
+    ['route' => 'admin.assignments.index',  'match' => 'admin.assignments.*', 'icon' => 'siren', 'label' => 'Complaint Responder'],
+    ['route' => 'admin.departments.index', 'match' => 'admin.departments.*', 'icon' => 'building',    'label' => 'Departments'],
+],
         'Manage' => [
             ['route' => 'admin.responders.index', 'match' => 'admin.responders.*', 'icon' => 'shield',    'label' => 'Responders'],
             ['route' => 'admin.users.index',      'match' => 'admin.users.*',      'icon' => 'users',     'label' => 'Users'],
