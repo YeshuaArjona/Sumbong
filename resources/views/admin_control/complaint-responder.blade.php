@@ -62,7 +62,7 @@
             <label for="n-complaint">Complaint</label>
             <select id="n-complaint" name="complaintID" class="as-in" required>
                 <option value="">Select complaint</option>
-                @foreach ($complaints as $c)
+                @foreach ($openComplaints as $c)
                     <option value="{{ $c->complaintID }}" @selected(old('complaintID') === $c->complaintID)>
                         {{ $c->complaintID }} · {{ $c->status }} · {{ $c->location }}
                     </option>

@@ -79,6 +79,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
 
         // Responders (online / offline)
         Route::get('/responders', [AdminResponderController::class, 'index'])->name('responders.index');
+        Route::post('/responders', [AdminResponderController::class, 'store'])->name('responders.store');
         Route::patch('/responders/{id}/availability', [AdminResponderController::class, 'toggle'])->name('responders.availability');
 
         // Assignments (already built)

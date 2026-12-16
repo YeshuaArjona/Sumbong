@@ -17,6 +17,45 @@
 </div>
 
 <section class="as-card">
+    <h2>New responder</h2>
+    <form method="POST" action="{{ route('admin.responders.store') }}" class="as-grid">
+        @csrf
+        <div class="as-field">
+            <label for="n-code">Code (automatic)</label>
+            <input id="n-code" type="text" class="as-in" value="{{ $nextCode }}" readonly>
+        </div>
+        <div class="as-field">
+            <label for="n-name">Full name</label>
+            <input id="n-name" type="text" name="responder_Name" class="as-in" maxlength="64" value="{{ old('responder_Name') }}" required>
+        </div>
+        <div class="as-field">
+            <label for="n-pos">Position</label>
+            <input id="n-pos" type="text" name="position" class="as-in" maxlength="32" value="{{ old('position') }}" required>
+        </div>
+        <div class="as-field">
+            <label for="n-dept">Department</label>
+            <select id="n-dept" name="department_Code" class="as-in" required>
+                <option value="">Select department</option>
+                @foreach ($departments as $d)
+                    <option value="{{ $d->department_Code }}" @selected(old('department_Code') === $d->department_Code)>{{ $d->department_Name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="as-field">
+            <label for="n-contact">Contact number</label>
+            <input id="n-contact" type="text" name="contactNo" class="as-in" maxlength="13" inputmode="tel"
+                   placeholder="09171234567" value="{{ old('contactNo') }}" required>
+        </div>
+        <div class="as-field">
+            <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.85rem;margin:0 0 10px">
+                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', '1')) style="width:18px;height:18px"> Online right away
+            </label>
+            <button type="submit" class="as-btn">Add responder</button>
+        </div>
+    </form>
+</section>
+
+<section class="as-card">
     <div class="as-head">
         <h2>All responders ({{ $responders->count() }})</h2>
         @if ($assignUrl)
