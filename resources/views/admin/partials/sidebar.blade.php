@@ -17,10 +17,7 @@
         ['route' => 'admin.responders.index', 'match' => 'admin.responders.*', 'icon' => 'shield', 'label' => 'Responders'],
         ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'tag',    'label' => 'Categories'],
         ['route' => 'admin.users.index',      'match' => 'admin.users.*',      'icon' => 'users',  'label' => 'Users'],
-    ],
-    'Account' => [
-        ['route' => 'admin.profile.edit', 'match' => 'admin.profile.*', 'icon' => 'user', 'label' => 'My Profile'],
-    ],
+    ]
 ];
 @endphp
 

@@ -33,27 +33,22 @@ class AssignmentController extends Controller
         return view('admin_control.complaint-responder', [
             'assignments'  => $assignments,
             'complaints'   => Complaint::orderBy('complaintID')->get(['complaintID', 'status', 'location']),
-            // For the "New assignment" dropdown: a resolved complaint can't get a new responder.
-            'openComplaints' => Complaint::where('status', '!=', 'Resolved')->orderBy('complaintID')->get(['complaintID', 'status', 'location']),
             'responders'   => DB::table('responders')->orderBy('responderID')
                                 ->get(['responderID', 'responder_Name', 'position', 'is_active']),
             'roles'        => ComplaintResponder::ROLES,
             'statuses'     => ComplaintResponder::STATUSES,
             'statusFilter' => $statusFilter,
-            'selectedComplaint' => $request->query('complaintID'),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validateWithBag('store', [
-            'complaintID'       => ['required', 'string', Rule::exists('complaint', 'complaintID')->where(fn ($q) => $q->where('status', '!=', 'Resolved'))],
+            'complaintID'       => ['required', 'string', Rule::exists('complaint', 'complaintID')],
             'responderID'       => ['required', 'string', Rule::exists('responders', 'responderID')->where('is_active', 1)],
             'role'              => ['required', Rule::in(ComplaintResponder::ROLES)],
             'assigned_at'       => ['nullable', 'date'],
             'assignment_status' => ['required', Rule::in(ComplaintResponder::STATUSES)],
-        ], [
-            'complaintID.exists' => 'Pick a complaint that is not resolved yet.',
         ]);
 
         $exists = ComplaintResponder::query()

@@ -223,6 +223,28 @@ class ComplaintController extends Controller
     }
 }
 
+    /** Delete a Complaint (owner only, Submitted status only). */
+    public function destroy(Complaint $complaint): RedirectResponse
+    {
+        abort_if($complaint->userID !== Auth::user()->userID, 403);
+
+        if ($complaint->status !== 'Submitted') {
+            return back()->withErrors(['error' => 'Only complaints with Submitted status can be deleted.']);
+        }
+
+        $id = $complaint->complaintID;
+
+        DB::transaction(function () use ($complaint, $id) {
+            DB::table('complaint_responder')->where('complaintID', $id)->delete();
+            $complaint->attachments()->delete();
+            $complaint->delete();
+        });
+
+        Storage::disk('public')->deleteDirectory("complaints/{$id}");
+
+        return redirect()->route('complaints.index')->with('success', "Complaint {$id} was deleted.");
+    }
+
     /** Rate the service once the complaint is resolved. */
     public function rate(Request $request, string $id): RedirectResponse
     {
@@ -237,5 +259,7 @@ class ComplaintController extends Controller
 
         return back()->with('success', 'Thank you for rating our service.');
     }
+
+    
 
 }

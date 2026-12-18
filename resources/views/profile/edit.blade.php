@@ -80,6 +80,26 @@
             <div class="form-actions">
                 <button type="submit" class="btn btn--primary">Update password</button>
             </div>
-        </form>
+                </form>
     </div>
+
+    <form method="POST" action="{{ route('profile.destroy') }}" class="card" style="margin-top:24px; border:1px solid #fecaca" novalidate
+          onsubmit="return confirm('Permanently delete your account and all your complaints? This cannot be undone.')">
+        @csrf
+        @method('DELETE')
+        <div class="card__head"><h3 style="color:#dc2626">Delete account</h3></div>
+        <p class="muted">This permanently deletes your account and every complaint you filed. This cannot be undone.</p>
+
+        <div class="form-grid">
+            <div class="field field--full">
+                <label for="delete_password">Confirm your password</label>
+                <input id="delete_password" type="password" name="delete_password" autocomplete="current-password" required>
+                @error('delete_password', 'deleteAccount') <span class="field__error">{{ $message }}</span> @enderror
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary" style="background:#dc2626; border-color:#dc2626">Delete account</button>
+        </div>
+    </form>
 @endsection

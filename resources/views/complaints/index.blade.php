@@ -40,7 +40,17 @@
                                 <td>{{ $c->location }}</td>
                                 <td>{{ $c->date_submit->format('M j, Y') }}</td>
                                 <td><x-status-badge :status="$c->status" /></td>
-                                <td><a class="link-btn" href="{{ route('complaints.show', $c->complaintID) }}">View</a></td>
+                                <td>
+    <a class="link-btn" href="{{ route('complaints.show', $c->complaintID) }}">View</a>
+    @if ($c->status === 'Submitted')
+        <form method="POST" action="{{ route('complaints.destroy', $c->complaintID) }}" style="display:inline"
+              onsubmit="return confirm('Delete {{ $c->complaintID }}? This cannot be undone.')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="link-btn" style="color:#dc2626">Delete</button>
+        </form>
+    @endif
+</td>
                             </tr>
                         @endforeach
                     </tbody>

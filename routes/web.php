@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
 
     // 2. My Complaints
     Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
+    Route::delete('/complaints/{complaint}', [ComplaintController::class, 'destroy'])->name('complaints.destroy');
 
     // edit complaint
     Route::get('/complaints/{complaint}/edit', [ComplaintController::class, 'edit'])->name('complaints.edit');
@@ -57,6 +58,7 @@ Route::middleware('auth')->group(function () {
     // 5. My Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 });
 
