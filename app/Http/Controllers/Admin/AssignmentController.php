@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use App\Models\ComplaintResponder;
+use App\Models\Responder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,31 +16,24 @@ use Illuminate\Validation\Rule;
 class AssignmentController extends Controller
 {
     public function index(Request $request)
-    {
-        $statusFilter = $request->query('status');
+{
+    $statusFilter = $request->query('status');
 
-        $assignments = ComplaintResponder::query()
-            ->join('complaint as c', 'c.complaintID', '=', 'complaint_responder.complaintID')
-            ->join('responders as r', 'r.responderID', '=', 'complaint_responder.responderID')
-            ->select('complaint_responder.*', 'c.status as complaint_status', 'c.location', 'r.responder_Name', 'r.position')
-            ->when(
-                in_array($statusFilter, ComplaintResponder::STATUSES, true),
-                fn ($q) => $q->where('complaint_responder.assignment_status', $statusFilter)
-            )
-            ->orderByDesc('complaint_responder.assigned_at')
-            ->orderBy('complaint_responder.complaintID')
-            ->get();
+    $assignments = ComplaintResponder::query()
+        ->when($statusFilter, fn ($q) => $q->where('assignment_status', $statusFilter))
+        ->orderByDesc('assigned_at')
+        ->get();
 
-        return view('admin_control.complaint-responder', [
-            'assignments'  => $assignments,
-            'complaints'   => Complaint::orderBy('complaintID')->get(['complaintID', 'status', 'location']),
-            'responders'   => DB::table('responders')->orderBy('responderID')
-                                ->get(['responderID', 'responder_Name', 'position', 'is_active']),
-            'roles'        => ComplaintResponder::ROLES,
-            'statuses'     => ComplaintResponder::STATUSES,
-            'statusFilter' => $statusFilter,
-        ]);
-    }
+    return view('admin_control.complaint-responder', [
+        'assignments'    => $assignments,
+        'complaints'     => Complaint::orderBy('complaintID')->get(),
+        'openComplaints' => Complaint::whereNotIn('status', ['Resolved', 'Closed'])->get(),
+        'responders'     => Responder::orderBy('responder_Name')->get(),
+        'roles'          => ['Primary', 'Support'],
+        'statuses'       => ['Assigned', 'Accepted', 'Completed', 'Declined', 'Cancelled'],
+        'statusFilter'   => $statusFilter,
+    ]);
+}
 
     public function store(Request $request): RedirectResponse
     {
